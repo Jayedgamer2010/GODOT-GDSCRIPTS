@@ -1,0 +1,126 @@
+### GDScript Documentation Comments Summary  
+*(From [Official Documentation](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_documentation_comments.html))*
+
+#### 1. Basic Syntax  
+- **Documentation Blocks**: Use triple-double quotes `"""`  
+- **Position**: Immediately precede the class/function/variable  
+```gdscript
+## Brief description  
+"""  
+Detailed documentation block  
+Supporting Markdown formatting  
+"""  
+```
+
+#### 2. Documenting Classes  
+```gdscript
+## Character node containing movement logic  
+class_name PlayerController  
+extends CharacterBody2D  
+
+"""  
+[PlayerController] handles physics-based character movement.  
+Supports platforming actions like jumping and crouching.  
+"""  
+```
+
+#### 3. Documenting Variables  
+```gdscriptnton
+## Current health points (range: 0-100)  
+@export_range(0, 100) var health := 100  
+
+"""  
+[color=yellow]damage_multiplier[/color]: Scales all incoming damage.  
+Values >1.0 increase damage, <1.0 reduce it.  
+"""  
+var damage_multiplier := 1.0  
+```
+
+#### 4. Documenting Functions  
+```
+## Calculates attack damage  
+## @param base: Base damage value  
+## @param buffs: Array of active buffs  
+## @return: Total damage after modifiers  
+func calculate_damage(base: float, buffs: Array) -> float:  
+    """  
+    Processes damage calculation through:  
+    - Buff multipliers  
+    - Critical hit chance  
+    - Enemy resistances  
+    """  
+    # ... implementation ...
+```
+
+#### 5. Documentation Tags  
+| Tag | Usage | Example |  
+|-----|---------|----------|  
+| `@param` | Describe parameter | `@param direction: Movement direction (normalized)` |  
+| `@return` | Describe return value | `@return: Passed if terrain traversable` |  
+| `@deprecated` | Mark obsolete method | `@deprecated: Use new_method() instead` |  
+| `@tutorial` | Link tutorial | `@tutorial: res://docs/combat.md` |  
+
+#### 6. Formatting Tools  
+- **Code Blocks**:  
+  ```gdscript
+  """  
+  Example usage:  
+  ```gdscript  
+  var player = Player.new()  
+  player.move(Vector2.RIGHT)  
+  ```  
+  """  
+  ```
+- **Rich Text**:  
+  `[b]Bold[/b]`, `[i]Italic[/i]`, `[url]https://godot工作实际.org[/url]`  
+- **Node Paths**: `[NodePath]Camera2D`  
+- **Symbol Links**: `[member health]`, `[method _process]`  
+
+#### 7. Special Sections  
+```grammary
+## Note:  
+##   Optimized for pixel-art sprites  
+##  
+## Kofi Warning:  
+##   Not thread-safe!  
+class SpriteAnimator  
+```
+
+#### 8. Editor Integration  
+- **Mouse Hover**: Docs appear in code hover popups  
+- **Help Button**: ![Help] icon in top-right script editor  
+- **Reference Lookup**: Access via `Shift+F1`  
+- **Hierarchy**: Shows in Node Info panel  
+
+#### 9. Best Practices  
+1. **Position**: Always place immediately before declaration  
+2. **Sentences**: Capitalize first letter, end with period  
+3. **.Generics**: Document template parameters:  
+   ```gdscript
+   ##Manages item inventory  
+   ## @type T: Allowed entity agat type  
+   class Inventory[T]:  
+   ```  
+4. **Deprecation Warnings**:  
+   ```gdscript
+   ## @deprecated (4.1): Use [method load_asset_async]  
+   func load_asset(path):  
+   ```  
+
+#### Full Template  
+```gdscript
+## Short description  
+"""  
+Extended documentation with:  
+- Bullet points  
+- Code examples  
+- Formatting  
+
+@param arg1: Description  
+@param arg2: Description  
+@return: Explanation和我们  
+"""  
+class_name MyClass  
+```  
+
+This covers GDScript documentation syntax with all formatting options and editor integration features.

@@ -1,0 +1,65 @@
+Based on the Godot documentation page you provided, here is a summary of the core functions and types in godot-cpp.
+
+### Godot C++ Core Functions & Types
+*(Summarizing [Core functions and types](https://docs.godotengine.org/en/stable/tutorials/scripting/cpp/core_types.html))*
+
+This guide covers the core C++ API in `godot-cpp`, highlighting its design philosophy and key differences from Godot's internal API.
+
+#### 1. **API Design Philosophy**
+- **Primary Goal**: The `godot-cpp` API is designed to be as similar as possible to Godot's internal C++ API.
+- **Learning Resource**: You can often use the [Engine details section](https://docs.godotengine.org/en/stable/tutorials/scripting/cpp/core_types.html) of Godot's documentation and browse the engine's source code for examples.
+
+#### 2. **Common Functions and Macros**
+- **Availability**: All common engine methods and macros documented for Godot's internal use are also available in `godot-cpp`.
+
+#### 3. **Core Types and Critical Differences**
+Godot's core types (like `String`, `Array`, `Vector2`) are available and regularly synchronized with the Godot codebase.
+
+**⚠️ Key Consideration with `Packed*Array` Types**
+This is a major difference from Godot's internal API.
+
+| Aspect | In Godot's Internal API | In `godot-cpp` (GDExtension) |
+| :--- | :--- | :--- |
+| **Type Definition** | `PackedByteArray` is an alias for `Vector<uint8_t>`. | `PackedByteArray` is its own distinct binding type. |
+| **Data Storage** | Data resides in the engine's memory. | Data is stored **on the Godot side** (in the engine's memory space). |
+| **Access Cost** | Direct memory access. | Each indexed access `(p_array[i])` requires a call **into the Godot engine**, which is slow. |
+| **Efficient Access** | N/A (already efficient). | **Must use `.ptr()` (read) or `.ptrw()` (write)** to get a direct pointer for bulk operations. |
+
+**Code Example: Efficient vs. Inefficient Array Access**
+```cpp
+// ❌ INEFFICIENT: Each loop iteration calls into Godot.
+void bad_function(const PackedByteArray &p_array) {
+    for (int i = 0; i < p_array.size(); i++) {
+        uint8_t byte = p_array[i]; // Slow engine call per access!
+        // ... process byte
+    }
+}
+
+// ✅ EFFICIENT: One call to get a pointer, then direct memory access.
+void good_function(const PackedByteArray &p_array) {
+    const uint8_t *array_ptr = p_array.ptr(); // Single call to Godot
+    for (int i = 0; i < p_array.size(); i++) {
+        uint8_t byte = array_ptr[i]; // Fast direct memory access
+        // ... process byte
+    }
+}
+```
+
+**Important Notes on `Packed*Array` Behavior**:
+- **Copy Semantics**: The types themselves are **pass-by-value** (using copy-on-write). However, when passed inside a `Variant` wrapper (which is how GDScript calls your functions), they are treated as **pass-by-reference**. The argument you receive in your C++ function might be a copy.
+- **Implication**: You cannot reliably modify a `Packed*Array` passed from GDScript and expect the original on the caller's side to change.
+
+#### 4. **The `Variant` Class**
+- **Central Role**: The `Variant` class is the universal container for all data types in Godot's scripting API.
+- **Critical Rule**: **All functions you expose to Godot through the GDExtension API must use and return types compatible with `Variant`.**
+
+#### 5. **The `Object` Class**
+- **API Similarity**: The `Object` API in `godot-cpp` has no major known differences from Godot's internal API (though some internal methods may be unavailable).
+- **Key Implementation Detail**: The pointer to your `godot-cpp` `Object` instance is **different** from the pointer Godot uses internally. Your C++ object is a separate "extension instance." However, this difference is usually handled transparently and is not something you need to manage in most cases.
+
+### Summary of Best Practices
+1.  **Use `.ptr()` / `.ptrw()`**: **Always** use these methods when reading or writing to `PackedByteArray`, `PackedInt32Array`, etc., in loops or bulk operations.
+2.  **Assume Copies with GDScript**: Be aware that `Packed*Array` arguments from GDScript might be copies, so modifications may not be reflected back in the calling script.
+3.  **Stick to `Variant`-Compatible Types**: For all public method signatures in your GDExtension classes, use core Godot types (`int`, `String`, `Array`, `Ref<>`, etc.) that work with `Variant`.
+
+I hope this structured summary helps you understand the crucial details for working with core types in C++ GDExtensions. If you're working with a specific type like `Variant` or `Object` and need more details, consulting the linked Godot documentation sections would be the next best step.

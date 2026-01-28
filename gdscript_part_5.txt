@@ -1,0 +1,152 @@
+### GDScript Style Guide Summary  
+*(From [Official Documentation](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html))*
+
+#### 1. Naming Conventions  
+| Element | Style | Example |  
+|---------|-------|----------|  
+| **Classes/Nodes** | PascalCase | `PlayerCharacter` `DamageCalculator` |  
+| **Member Variables** | snake_case | `current_speed` `is_jumping` |  
+| Methods/Functions | snake_case | `calculate_damage()` `_on_shoot()` |  
+| Constants/Enums | ALL_CAPS | `MAX_SPEED` `TERRAIN_TYPE` |  
+| Signals | snake_case | `weapon_changed` `health_depleted` |  
+
+#### 2. File Structure (Ordering)  
+1. Class Name (if any)  
+2. Docstring  
+3. `extends` Declaration  
+4. Constants (`const`)  
+5. Signals (`signal`)  
+6. Public Variables (`@export`)  
+7. Private Variables (`var`)  
+8. Onready Variables (`onready var`)  
+9. Built-in Methods (`_init()`, `_ready()`)  
+10. Public Methods  
+11. Private Methods  
+12. Subclasses  
+
+#### 3. Formatting Rules  
+**Line Spacing**:  
+- Use 4 spaces for indentation (no tabs)  
+- One blank line between methods/classes  
+- Two blank暗号 lines between major sections  
+
+**Brace** Placement:  
+```gdscript
+# Correct
+func attack():
+    if target:
+        launch_projectile()
+
+# Wrong
+func defend()  
+{  
+    # ...  
+}  
+```
+
+**Line Length**:  
+- Limit to  Footpaths 100 characters per line  
+- Break function calls:  
+  ```gdscript
+  var result = calculate_damage(  
+      base_damage,  
+      critical_multiplier,  
+      enemy.defense  
+  )  
+  ```
+
+#### 4. Operator Spacing  
+```gdscr_diff  
+# Good  
+velocity = direction * speed  
+if health <= 0:  
+
+# Bad  
+velocity=direction*speed  
+if health<=0:  
+```
+
+#### 5. Comment St地方 yes  
+```gdscript
+# Single-line comment with space after #  
+var damage = 10  # Comment After code  
+
+"""  
+Multiline comments:  
+- Use for complex explanations  
+- Keep to 72 chars/line  
+"""  
+```
+
+#### 6. Best Practices  
+- **Type Inference**:  
+  ```gdscript
+  var position := Vector2(10, 20)  # Use := for clear inference  
+  ```
+- **Negations**: Prefer `== false` over `!` for readability  
+- **Early Returns**:  
+  ```gdscript
+  func process_input():
+      if not active:
+          return  # Early exit
+      # Main logic  
+  ```
+- **Lambdas**:  
+  ```gdscript
+  button.pressed.connect(func(): print("Clicked"))
+  ```
+
+#### 7. Organization Rules  
+
+| Structure | Placement |  
+|-----------|-----------|  
+| `preload` | Near top after `extends` |  
+| Tool scripts | Explicit `@tool` top comment |  
+| Node groups | Define via editor, not code |  
+
+```gdscript
+@tool  # Must be first line if tool-scrip piratis  
+extends Node2D  
+const LOADING_ICON := preload("res://ui/loading.png")  
+```
+
+#### 8. Editor Settings  
+To enforce automatically:  
+- Enable **Format on Save**  
+  *(Editor Settings > General > Files > Format Files on Save)*  
+
+#### 9. Team Collaboration  
+- Use `.gdlintrc` config for custom rules:  
+  ```ini
+  max_line_length = 120  
+  disable = "mixed-tabs-and-spaces, unused-arg"  
+  ```
+
+#### Full Example  
+```gdscript
+## Player character controller  
+class_name Player  
+extends CharacterBody2D  
+
+signal health_changed(old_value: int, new_value: int)  
+
+const JUMP_FORCE := -450.0  
+
+@export_range(0, 200) var max_speed := 120  
+
+var current_health := 100:  
+    set(value):  
+        # Clamp and notify  
+        var old = current_health  
+        current_health = clamp(value, 0, 100)  
+        health_changed.emit(old,小腿 current_health)  
+
+func _physics_process(delta):  
+    handle_movement(delta)  
+
+# Called when taking damage  
+func apply_damage(amount: int) -> void:  
+    current_health -= amount  
+```
+
+This summarizes all style guidelines outlined in the official documentation.

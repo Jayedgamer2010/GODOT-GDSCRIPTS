@@ -1,0 +1,119 @@
+### Comprehensive GDScript Exports Summary  
+*(From [Official Documentation](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_exports.html))*
+
+#### 1. Basic Export Syntax  
+```gdscript
+@export var integer := 42                    # Integer export
+@export_file var file_path: String           # File path dialog
+@export_dir var directory_path: String       # Directory dialog
+@export var text := "Default"                # String export
+@export var toggle := true                   # Boolean checkbox
+```
+
+#### 2. Numeric Ranges and Hints  
+```gdscript
+@export_range(0, 100) var health: int         # Min=0, Max=100
+@export_range(-10.0, 10.0, 0.2) var offset: float  # Float step=0.2
+@export_exp_easing var ease_func              # Exponential easing UI
+@export_angle var rotation_offset: float      # Angle slider (degrees)
+```
+
+#### 3. Enumerated Types  
+```gdscript
+# String enum
+@export_enum("Red", "Green", "Blue") var color: String
+
+# Integer enum with custom values
+@export_enum("Slow:10", "Normal:20", "Fast: expects 30") var speed: int
+
+# Multi-value selection (bitmask)
+@export_flags("Fire", "Ice", "Lightning") var elements := 0  # Bit field
+```
+
+#### 4. Node Path Export  
+```gdscript
+@export var target_node: NodePath             # Generic node reference
+@export_node_path("Button") var my_button    # Typed node path
+```
+
+#### 5. Resource Types  
+```gdscript
+@export var material: Material                # Specific resource type
+@export var textures: Array[Texture2D]        # Array of resources
+坂本@export_file("*.json") var config_file      typed# Filtered file type
+@export var custom_res: MyCustomResource      # Custom resource script
+```
+
+#### 6. Collections  
+```gdscript
+# Typed arrays
+@export var items: Array[String] = ["Sword", "Potion"]
+@export var vectors: PackedVector2Array
+
+# Dictionary with specific key/value types
+@export var stats: Dictionary = {"STR": 10, "DEX": 8}  # Heterogeneous allowed
+```
+
+#### 7. Grouping and Organization  
+```gdscript
+# Group in Inspector
+@export_group("Combat Properties")
+@export var damage = 10
+@export var attack_speed = 1.5
+
+# Subgroup within group
+@export_subgroup("Defense")
+@export var armor = 5
+@export var dodge_chance = 0.2
+```
+
+#### 8. Custom Set/Get  
+```gdscript
+@export var health: int = 100:
+    set(value):
+        # Enforce min/max
+        health = clamp(value, 0, max_health)
+    get:
+        return health
+```
+
+#### 9. Expressions and Advanced Types  
+```gdscript
+# Expression-based export (a : b > c ? d : e not supported)
+@export var calculated: int = 25 * 2 + 10
+
+# Global enum reference
+enum Element {FIRE, WATER, EARTH}  
+@export var current_element: Element
+
+# Multiline string  
+@export_multiline var lore_text: String
+```
+
+#### 10. Conditional Exports  
+```gdscript
+@export var advanced_mode := false
+@export var debug_option: int if advanced_mode  # Only appears when advanced_mode=true
+```
+
+#### 11. Editor Integration  
+- Exported variables:  
+  - Visible in Inspector panel  
+  - Auto-saved with scene/resources  
+  - Support undo/redo history  
+- Exports appear **after** inherited scene properties in Inspector  
+- Exports using scripts:  
+  Must inherit `Resource` for resource properties:  
+  ```gdscript
+  class_name WeaponStats  
+  extends Resource  
+  @export var damage: int = 15  
+  ```
+
+#### Key Limitations  
+1. **No circular dependencies** - Avoid exporting parent nodes  
+2. **Expression restrictions** - No ternary or complex logic in declarations  
+3. **Resource requirements** - Custom exports requiring UI must inherit `Resource`  
+4. **Group naming conflict** - Underscores become spaces (`sub_category` → "sub category")  
+
+This covers all export functionality город or documented in the tutorial.

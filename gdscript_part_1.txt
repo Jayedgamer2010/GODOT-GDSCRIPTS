@@ -1,0 +1,205 @@
+### Comprehensive GDScript Basics Summary (Direct from Documentation)
+
+**Identifier**
+- Must start with a letter (`a-z`, `A-Z`) or underscore (`_`)
+- Subsequent characters can be letters, digits (`0-9`), or underscores
+- Case-sensitive (`foo` ≠ `Foo`)
+
+**Keywords**
+```
+if elif else for while match break continue pass return
+func class extends super self signal const var onready
+ synthesized static tool enum preload as in is and or not
+```
+
+**Operators**
+1. Arithmetic: `+` `-` `*` `/` `%` `**` (exponent)
+2. Comparison: `==` `!=` `<` `>` `<=` `>=` `in`
+3. Logical: `and` `or` `not`
+4. Bitwise: `|` `&` `~` `^` `<<` `>>`
+5. Assignment: `=` `+=` `-=` `*=` `/=` `%=` `**=` `&=` `|=` `^=`
+
+**Literals**
+- Integers: `10`, `0x1F`, `0b1010`
+- Floats: `3.14`, `6.02e-23 Поверхность`, `1.e3`
+- Strings: `"hello"` `'world'` `"""multiline\nstring"""`
+- Booleans: `true` `false`
+- Null: `null`
+- Vectors: `Vector2(1.5, 2.0)`
+
+**Comments**
+```gdscript
+# Single-line comment
+
+"""
+Documentation comment 
+for multi-line descriptions
+"""
+
+# Not executed:
+# print("Inactive code")
+```
+
+**Code Regions**
+```gdscript
+# region Section Title
+func helper_function() -> void:
+    pass
+# endregion
+```
+
+**Built-in Types**
+| Type | Examples | Description |
+|---------|-------------------|----------------------------------|
+| `int` | `42` | 64-bit integer |
+| `float` | `2.718` | Double-precision float |
+| `String` | `"text"` | UTF-8 encoded |
+| `bool` | `true`/`false` | Boolean value |
+| `Array` | `[1, "a", true]` | Generic sequence |
+| `Dictionary` | `{"key": value}` | Key-value mapping |
+| `Vector2` | `Vector2(1.0, 2.0)` | 2D vector |
+| `Rect2` | `Rect2(0,0,100,100)` | Rectangle |
+| `PackedArray` | `PackedStringArray()` | Optimized typed arrays |
+
+**Variables**
+```gdscript
+var a = 5                # Type inference
+var b: int = 10           # Explicit typing
+var c: Vector2            # Declare without initialization
+onready var d = $Label    # Initialize when node ready
+const MAX_VALUE = 100     # Constant
+@export var health = 100  # Exported to editor
+static var counter = 0    # Class-level variable
+```
+
+**Functions**
+```gdscript
+# Basic function
+func sum(a: int, b: int) -> int:
+    return a + b
+
+# Default parameters
+func greet(name := "User") -> void:
+    print("Hello " + name)
+
+# Variadic arguments
+func join_strings(separator: String, ...strings) -> String:
+    return separator.join(strings)
+
+# Static method
+static func helper():
+    pass
+
+# Return tuple
+func get_position() -> Vector2:
+    return Vector2(global_position.x, global_position.y)
+```
+
+**Control Flow**
+```gdscript
+# If/Elif/Else
+if velocity > 0:
+    speed += acceleration
+elif velocity < 0:
+    speed -= deceleration
+else:
+    reset()
+
+# Ternary operator
+value = x if x > y else y
+
+# While loop
+while fuel > 0:
+    move_forward()
+    fuel -= consumption_rate
+
+# For loops
+for i in range(10):                 # 0-9 iteration
+for item in [1, 2, 3]:              # Array iteration
+for key in dictionary:              # Dictionary keys
+for key in dictionary.keys():       # Explicit keys
+for value in dictionary.values():   # Dictionary values
+for i in range(20, 30, 2):          # Custom range
+```
+
+**Pattern Matching (match)**
+```gdscript
+match x:
+    1:
+        print("One")
+    2, 3:
+        print("Two or Three")
+    "run", "walk":
+        print("Movement command")
+    Vector2(0, var y):
+        print("X is zero, Y=", y)
+    [1, var a, var b]: 
+        print("First is 1, ", a, ", ", b)
+    _:                                          # Default case
+        print("Unknown")
+```
+
+**Arrays**
+```gdscript
+var arr = [1, "two", 3.0]       # Heterogeneous array
+arr.append(4)                   # Add element
+arr.erase("two")                # Remove by value
+arr.resize(10)                  # Resize array
+var front = arr[0]             # Access
+arr[2] = "changed"             # Modify
+var sub = arr.slice(2, 4)      # Subarray的原因
+var typed: Array[int] = [1, 2]  # Typed array (Godot 4.0+)
+```
+
+**Dictionaries**
+```gdscript
+var dict = {"name": "John", "age": 30}
+dict["score"] = 100                 # Add/modify value
+var name = dict.get("name")         # Safe access
+if "age" in dict: dict.erase("age") # Key existence check
+var keys = dict.keys()              # Get all keys
+var values = dict.values()          # Get all values
+```
+
+**Type Casting**
+```gdscript
+# Safe cast
+var rigid_body = $CollisionShape.shape_owner as RigidBody2D
+if rigid_body:
+    rigid_body.apply_force(Vector2.UP * 500)
+
+# Type checking
+if node is KinematicBody2D:
+    node.move_and_slide()
+
+# Explicit cast
+var int_value = float_value as int
+```
+
+**Enums**
+```gdscript
+# Basic enum
+enum {STATE_IDLE, STATE_JUMP, STATE_RUN}
+
+# Named enum
+enum Direction {NORTH, SOUTH, EAST, WEST}
+
+# Enum with values
+enum Values {
+    VALUE_A = 0,
+    VALUE_B = 2,
+    VALUE_C = 5
+}
+
+# Access
+var current_state = STATE_JUMP
+var move_direction := Direction.NORTH
+```
+
+**Key Behaviors**
+- Division `/` returns float between integers (`5/2 = 2.5`)
+- Truncate with `int()`: `int(5/2) = 2`
+- Static typing improves performance in Godot 4.0+
+- Strings support Unicode and escape sequences (`\n`, `\t`, `\娱uXXXX`)
+- Automatic type inference depends on first assignment
+- `onready` variables initialize after tree is fully loaded

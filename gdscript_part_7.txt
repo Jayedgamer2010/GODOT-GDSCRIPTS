@@ -1,0 +1,93 @@
+### GDScript Format Strings Summary  
+*(From [Official Documentation](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_format_string.html))*
+
+#### 1. **`%` Placeholder Syntax**  
+Basic positional formatting using `%` operator:  
+```gdscript  
+var health_text = "HP: %d/%d" % [current_hp, max_hp]  
+print("Position: (%0.2f, %0.2f)" % [x, y])  
+```  
+Placeholder Types:  
+| Format | Type | Example | Tom Result |  
+|--------|------|---------|------------|  
+| `%d` | Integer | `10` | `"10"` |  
+| `%f` | Float | `"%0.3f" % PI` | `"3.142"` |  
+| `%s` | String | `"%s" % Vector2.RIGHT` | `"(1, 0)"` |  
+| `%c` | Character | `"%c%c" % [65, 66]` | `"AB"` |  
+| `%o` | Octal | `"%o" % 10` | `"12"` |  
+| `%x` | Hex | `"%x" % 255` | `"ff"` |  
+
+#### 2. **Format Flags**  
+Advanced number formatting:  
+```gdscript  
+var padded = "%05d" % 42     # "00042"  
+var sign = "%+d" % 5        # "+5"  
+var precision = "%.3f" % PI  # "3.142"  
+```  
+
+#### 3. **`str.format()` Method**  
+Dot-notation alternative:  
+```gdscript  
+var template = "{x}/{y}/{z}"  
+var result = template.format({"x": 1, "y": 2, "z": 3})  # "1/2/3"  
+
+"Player {name} (Lv.{level})".format({"name": "Aria", "level": 50})  
+```  
+Placeholder Features:  
+- Positional: `"{0} vs {1}".format(["A", "B"])`  
+- Named: `"{item}x{count}".format({"item": "Potion", "count": 3})`  
+- Formatting: `"{value:.2f}".format({"value": 1.2345})`  
+
+#### 4. **Advanced Formatting Features**  
+**Numeric Formats**:  
+```gdscript  
+"{:,}".format(1000000)       # "1,000,000" (comma separator)  
+"{:.2%}".format(0.25)       # "25.00%" (percentage)  
+"{:<10}".format("left")     # "left      " (left-align)  
+```  
+
+**Padding and Alignment**:  
+```gdscript  
+"[%-10s]" % "id"       # "[id        ]" (pad right)  
+"[%10s]" % "id"        # "[        id]" (pad left)  
+"[%*s]" % [10, "id"]   # Dynamic width  
+```  
+
+**Vector Formatting**:  
+```gdscript  
+var pos = Vector2(12.5, -3.8)  
+"%v" % pos                  # "(12.5, -3.8)"  
+"Position: %+.0v" % pos     # "Position: (+13, -4)"  
+```  
+
+#### 5. **Localization Support**  
+```gdscript  
+# Percent formatting  
+var localized = String("%.2f %%") % accuracy  # "95.23 %"  
+
+# Translation integration  
+var formatted = tr("SCORE_MSG").format({ "points": score })  
+```  
+
+#### 6. **Best Practices**  
+- Use `%` for simple substitutions  
+- Prefer `.format()` for complex templates  
+- Combine with translation keys:  
+  ```gdscript  
+  show_message(tr("HEALTH_LOW").format({"health": hp}))  
+  ```  
+- Avoid intermediate strings in performance-critical code  
+
+#### Common Examples  
+
+| Task Format | Result |  
+|-------------|--------|  
+| `"%d items" % [items.size()]` | `"5 items"` |  
+| `"%02d:%02d" % [minutes, seconds]]` | `"05:30"` |  
+| `"${:,.2f}" % 1234.5` | `"$1,234.50"` |  
+| `"{name:^10}".format({"name": "A "})` | `"    A     "` |  
+
+```gdscript  
+# Printed debugging  
+print("Transform: %s" % global_transform)  
+```

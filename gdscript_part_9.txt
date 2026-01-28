@@ -1,0 +1,84 @@
+Based on the two Godot documentation pages you provided, here is a summary of the information in your requested format.
+
+### Godot C++ Build Systems: SCons & CMake
+*(Summarizing [Main build system: Working with SCons](https://docs.godotengine.org/en/stable/tutorials/scripting/cpp/build_system/scons.html) and [Secondary build system: Working with CMake](https://docs.godotengine.org/en/stable/tutorials/scripting/cpp/build_system/cmake.html))*
+
+This guide covers the two build systems available for compiling C++ GDExtensions with `godot-cpp`.
+
+#### 1. **Build System Overview**
+*   **SCons**: The **primary and recommended** build system for `godot-cpp`. It is modeled directly after Godot's own build system.
+*   **CMake**: A **secondary, supported alternative** for users who prefer it. It may lack some features available in the SCons system.
+
+#### 2. **Getting Started & Basic Commands**
+*   **SCons**:
+    *   Install SCons and run it in your project directory.
+    ```bash
+    scons  # Build the project
+    scons --help  # List available options
+    scons --clean  # Clean rebuild
+    ```
+*   **CMake**:
+    *   The process involves configuring a build directory and then compiling.
+    ```bash
+    # Configure (example using Ninja generator)
+    cmake -S godot-cpp -B cmake-build -G Ninja
+    # Compile
+    cmake --build cmake-build
+    ```
+
+#### 3. **Project Configuration & Key Options**
+*   **SCons Configuration**: Typically done via command-line arguments or the `SConstruct` file.
+    *   **Custom API File**: Use a custom `extension_api.json` for non-standard Godot builds.
+    ```bash
+    scons platform=<platform> custom_api_file=<PATH_TO_FILE>
+    ```
+*   **CMake Configuration**: Uses `CMakeLists.txt` and command-line options (`-D` flags).
+    *   **List Options**: Use `cmake -S godot-cpp -LH` to see available options.
+    *   **Key CMake Options**:
+        *   `GODOTCPP_CUSTOM_API_FILE`: Path to a custom API JSON file.
+        *   `GODOTCPP_PRECISION`: Set floating-point precision (`single` or `double`).
+        *   `GODOTCPP_USE_HOT_RELOAD`: Enable support for hot reloading.
+        *   `CMAKE_BUILD_TYPE`: Set build type (e.g., `Debug`, `Release`).
+
+#### 4. **IDE & Development Tools**
+*   **SCons**: Can generate a `compile_commands.json` file for IDE code comprehension.
+    ```bash
+    scons compiledb=yes  # Generate while compiling
+    scons compiledb=yes compile_commands.json  # Generate without compiling
+    ```
+
+#### 5. **Building for Different Platforms**
+*   **Cross-Platform Builds**: Both systems support building for multiple target platforms (Windows, Linux, Android, etc.), which is essential for distributing GDExtensions.
+*   **SCons**: The `godot-cpp-template` includes a CI workflow example for GitHub.
+*   **CMake**: Requires specifying a toolchain or generator for the target platform.
+    *   **Example for Android** (using Android SDK toolchain):
+    ```bash
+    cmake -S godot-cpp -B build-android \
+        --toolchain $ANDROID_HOME/ndk/<version>/build/cmake/android.toolchain.cmake \
+        -DANDROID_PLATFORM=android-29 \
+        -DANDROID_ABI=armeabi-v7a
+    ```
+
+#### 6. **Important Conceptual Differences**
+*   **`Debug` vs. `template_debug`**:
+    *   **`Debug` (CMake Build Type)**: A CMake concept that controls compiler flags (e.g., debug symbols). It is the default build type.
+    *   **`template_debug` (Godot Target)**: A Godot concept that enables Godot-specific debug features in the extension. It is selected during CMake's configure phase with `-DGODOTCPP_TARGET=<target>`.
+
+#### 7. **Platform-Specific Build Examples (CMake)**
+| Platform / Toolchain | Configuration Command (Simplified) | Key Notes |
+| :--- | :--- | :--- |
+| **Windows (MSVC)** | `cmake -S . -B build` | Uses Multi-Config generator. Specify `--config Release` at build time. |
+| **MSys2 / Clang** | `cmake -S . -B build -G"Ninja" -DCMAKE_BUILD_TYPE=Release` | Single-Config generator. Build type set at configure time. |
+| **Emscripten (Web)** | `emcmake.bat cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release` | Requires Emscripten environment activated. |
+
+#### 8. **Loading the GDExtension**
+*   The final step is the same regardless of the build system. Godot loads your extension by finding a `.gdextension` file in the project directory. This file points to the platform-specific binary you built.
+
+### How to Choose Between SCons and CMake
+| Aspect | **Choose SCons if...** | **Choose CMake if...** |
+| :--- | :--- | :--- |
+| **Support** | You want the primary, most feature-complete system. | You are comfortable with a secondary system that might have limitations. |
+| **Simplicity** | You prefer a straightforward, Godot-centric workflow. | Your project or team already uses CMake for other dependencies. |
+| **Integration** | You are building purely for Godot. | You need to integrate the Godot extension into a larger CMake-based project. |
+
+I hope this consolidated guide helps you understand the two build systems. For a practical start, you might want to look at the official `godot-cpp-template` repository, which provides a working project structure.

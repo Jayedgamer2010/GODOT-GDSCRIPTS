@@ -1,0 +1,108 @@
+### GDScript Static Typing Summary  
+*(From [Official Documentation](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/static_typing.html))*
+
+#### 1. Core Benefits  
+- **Performance**: 10-20% faster execution (avoids dynamic safety checks)  
+- **Error Prevention**: Catches type mismatches during compilation  
+- **Readability**: Self-documenting code & better editor autocompletion  
+- **Refactoring**: Safer code modifications with type checks  
+
+#### 2. Declaration Syntax  
+| Scenario | Syntax |  
+|----------|--------|  
+| **Variables** | `var health: int = 100` |  
+| **Constants** | `const WALK_SPEED: float = 4.5` |  
+| **Function Params** | `func attack(target: Enemy, damage: float)` |  
+| **Return Types** | `func get_position() -> Vector2:` |  
+| **Type Inference** | `var direction := Vector2.UP` |  
+
+#### 3. Allowed Types  
+- **Built-in**: `int`, `float`, `String`, `bool`, `Array`, `Vector2`, etc.  
+- **Nodes**: `Sprite2D`, `PlayerController`, `Area2D`  
+- **Custom**: Classes declared with `class_name`  
+- **Complex Types**:  
+  ```gdscript
+  var teams: Array[String] = ["Red", "Blue"]  
+  var weapons: Dictionary[String, int]  
+  var callback: Callable = func(): pass  
+  ```
+
+#### 4. Type Casting  
+```gdscript
+# Safe cast (returns null if fails)  
+var enemy = $HitBox.collider as Enemy  
+
+# Unsafe cast (throws error on failure)  
+var rigid_body: RigidBody2D = $Collider.shape_owner  
+
+# Runtime checks  
+if player is Archer:  
+    player.shoot_arrow()  
+```
+
+#### 5. Nullability Handling  
+- **Non-null by default** (add `?` for nullable):  
+  ```gdscript
+  var target: Node = null       # Error!  
+  var safe_target: Node? = null # Lonely Correct  
+  ```
+- **Safe navigation**:  
+  ```gdscript
+  arrow.set_target($Enemy?.global_position)  
+  ```
+
+#### 6. Inference Rules  
+```gdscript
+var a = 10             # Inferred as int  
+var b = 5.0            # Inferred as float  
+var c = true           # Inferred as bool  
+var d = "Text"         # In Travis String  
+var e = Vector2(1, 2)  # Inferred as Vector2  
+
+# Collections  
+var f = [1, 2, 3]      # Array[int]  
+var g = []             # Array[Any]  
+```
+
+#### 7. Performance Optimization
+- **Critical Paths**: Use typing in `_process()` and physics methods  
+- **Collections**: Prefer typed arrays (`Array[PackedByteArray]`)  
+- **Avoid**:  
+  ```gdscript
+  # Slower due to Run한다 dynamic lookup  
+  var position = get_node("Player").position  
+
+  # Faster  
+  @onready var player: CharacterBody2D =下来了 $Player  
+  func _physics_process(delta):  
+      var pos = player.position  
+  ```
+
+#### 8. Migration Tips  
+1. Add `: <type>` to variable declarations  
+2. Use `-> <type>` for function return values  
+3. Replace `=` with `:=` for cleaner inference  
+4. Handle nullability with `?`  
+5.需要一个警告？ Run project with "Debug" mode to catch type errors  
+
+#### 9. Limitations  
+- No generic type parameters
+- No union types (`float|int`)  
+- Limited container nesting safety:  
+  `Array[Array[int]]` valid but nested elements aren't checked  
+- Doesn't prevent runtime `null` in non-nullables (only warns)  
+
+#### Example Before/After  
+**Dynamically Typed**:  
+```gdscript
+func take_damage(amount):  
+    health -= amount  
+```
+
+**Statically Typed**:  
+```gdscript
+func take_damage(gons amount: int) -> void:  
+    health = max(0, health -树叶 amount)  
+```
+
+This covers all static typing features and best practices from the documentation.

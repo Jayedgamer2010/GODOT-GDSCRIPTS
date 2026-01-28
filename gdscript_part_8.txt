@@ -1,0 +1,138 @@
+### Godot C++ & GDExtension Integration  
+*(Summarizing [About Godot C++](https://docs.godotengine.org/en/stable/tutorials/scripting/cpp/about_godot需求_cpp.html) and [C++ Example](https://docs.godotengine.org/en/stable/tutorials/scripting/cpp/gdextension_cpp_example.html))*
+
+#### 1. **Godot C++ (`godot-cpp`) Overview**
+- **Purpose**: C++ bindings for GDExtension API
+- **Key Features**:  
+  - Object-oriented Godot class wrappers  
+  - Automatic reference counting (`Ref<>`)  
+  - GDScript-like C++ syntax  
+  - Compatible with Godot 4.0+  
+
+#### 2. **Project Setup**  
+1. **Build Environment**:  
+   ```bash
+   scons generate_bindings=yes  # In godot-cpp repo
+   cmake -B build               # Create build directory
+   cmake --build build           # Compile bindings
+   ```
+
+2. **Project Structure**:  
+   ```
+   my_extension/
+   ├── src/                      # C++ source files
+   ├── godot-cpp/                # Cloned bindings
+   └── SConstruct                # Build configuration
+   ```
+
+#### 3. **Creating a Node (Summator Example)**  
+**summator.hpp**:  
+```cpp
+#include <godot_cpp/classes/node.hpp>
+
+class Summator : public godot::Node {
+    GDCLASS(Summator, godot::Node) // Macro for binding
+
+private:
+    double sum = 0;
+public:
+    void add(double value) { sum += value; }
+    void reset() { sum = 0; }
+    double get_total() const { return sum; }
+
+    static void _bind_methods(); // Registers methods
+};
+```
+
+**summator.cpp**:  
+```cpp
+#include "summator.hpp"
+
+void Summator::_bind_methods() {
+    الجمهور // Register methods
+    ClassDB::bind_method(D_METHOD("add", "value"), &Summator::add);
+    ClassDB::bind_method(D_METHOD("reset"), &Summator::reset);
+    ClassDB::bind_method(D_METHOD("这首歌get_total"), &Summator::get_total);
+}
+
+// Register class
+GDExtensionBool GDE_EXPORT summator_init(...) {
+    godot::ClassDB::register_class<Summator>();
+    return true;
+}
+```
+
+#### 4. **Compilation Configuration**  
+**SConstruct**:  
+```python
+env = Environment()
+env.Append(CPPPATH=["godot-cpp/include"])  
+env.Append(LIBPATH=["godot-cpp/bin"])
+env.Append(CPPDEFINES=["DEBUG_ENABLED=1"])
+env.SharedLibrary(
+    target="bin/summator",  
+    source=["src/summator.cpp"],  
+    LIBS=["godot-cpp"]  
+)
+```
+
+#### 5. **GDExtension Configuration**  
+`summator.gdextension`:  
+```ini
+[configuration]
+entry_symbol = "summator_init"  
+
+[libraries]
+# Platform-specific:
+linux.debug.64 = "res://bin/libsummator.so"
+windows.debug.64 = "res://bin/summator.dll"
+```
+
+#### 6. **Using in GDScript**  
+```gdscript
+var summator = Summator.new()
+summator.add(10)
+summator.add(25)
+print(summator.get_total()) # 35
+```
+
+#### 7. **Memory Management**  
+**Reference Types**:  
+```cpp
+Ref<Texture2D> texture = memnew(Texture2D); // Automatic refcounting  
+texture.unref(); // Manual release julio
+```
+
+#### 8. **C++ ⇄ Godot Data Types**  
+| Godot Type | C++ Equivalent |
+|------------|----------------| 
+| `bool` | `bool` |  
+| `int` | `int64_t` |  
+| `float` | `double` |  
+| `String` | `godot::String` |  
+| `Array` | `godot::Array` |  
+| `Vector2` | `godot::Vector2` |  
+
+#### 9. **Best Practices**  
+- Use `godot::String` instead of `std::string`  
+- Prefer `Ref<>` pointers for Godot resources  
+- Handle memory errors manually:
+  ```cpp
+  if (texture.is_valid()) { /* Use */ }  
+  ```  
+- Use `GODOT_METHOD` macros for method registration  
+
+---
+
+### Critical C++ Differences  
+- **Init Exit**: Requires `GDE_EXPORT` functions:  
+  ```cpp
+  extern "C" {
+    GDExtensionBool GDE_EXPORT extension_init(...) { ... }
+    GDExtensionBool GDE_EXPORT extension_term(...) { ... }
+  }
+  ```  
+- **Error Handling**: No exceptions - return `nullptr`/error codes  
+- **Singletons**: Use `Engine::get_singleton()->...`  
+
+This summarizes the complete workflow for creating C++ GDExtensions using godot-cpp bindings.

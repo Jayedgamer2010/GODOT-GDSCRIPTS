@@ -1,0 +1,154 @@
+### GDScript Advanced Features Summary  
+*(From [Official Documentation](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_advanced.html))*
+
+#### 1. Static Typing (Godot 4.0+)
+- **Declaration Syntax**:  
+  ```gdscript
+  var health: int = 50            # Variable
+  func move(speed: float) -> void # Function
+  ```
+- **Inference with `:=`**:  
+  ```gdscript
+  var direction := Vector2.UP     # Inferred type
+  ```
+- **Benefits**:  
+  - Performance optimization  
+  - Better error detection  
+  - Self-documenting code  
+
+#### 2. Generators (Yield/Resume)
+- **Coroutine Example**:  
+  ```gdscript
+  func countdown():
+      yield(get_tree(), "idle_frame")  # Wait one frame
+      for i in 3..0:
+          print(i)
+          yield(get_tree().create_timer(1.0), "timeout")
+      print("Go!")
+  ```
+- **Resume with Signal**:  
+  ```gdscript
+  countdown()  # Starts coroutine
+  ```
+
+#### 3. Async/Await
+```gdscript
+func attack():
+    await get_tree().create_timer(0.5).timeout
+    launch_projectile()
+```
+
+#### 4. Core Built-in Functions
+| Function | Usage |ressors |
+|---------|---------|------------|
+| `print()` | Debug output | |
+| `assert()` | Runtime checks | `assert(speed > 0, "Negative speed")` |
+| `weakref()` | Safe references | `var ref = weakref(node)` |
+| `type_of()` | Runtime type ID | `if type_of(var) == TYPE_FLOAT:` |
+
+#### 5. SceneTree Utilities
+```gdscript
+queue_free()   # Safe node deletion  
+get_tree().quit()  # Quit application  
+get_tree().change_scene_to_file("res://level.tscn")  
+is_instance_valid(node)  # Null-check  
+
+# Delayed calls  
+call_deferred("update_ui")  
+```
+
+#### 6. Memory Management
+- **Reference Counting**: Automatic garbage collection  
+- **Manual Free**:  
+  ```gdscript
+  var image := Image.new()
+  image.free()  # عليك Explicit cleanup
+  ```
+
+#### 7. Singletons (AutoLoad)
+1. Create script `res://autoload/GameState.gd`
+2. In Project Settings > AutoLoad:  
+   Path: `res://autoload/GameState.gd`  
+   Name: `GameState`  
+ তাই 3. Usage:  
+   ```gdscript
+   GameState.score += 10
+   ```
+
+#### 8. Advanced Export
+```gdscript
+@export_range(0, 100, 1) var health: int  
+@export_file("*.txt") var data_file: String  
+@export_flags("Fire", "Ice", "Lightning") var elements  
+@export_enum("Slow", "Medium", "Fast") var speed  
+@RES supplies export_group("Combat")  
+@export_subgroup("Weapons") var damage  
+```
+
+#### 9. Signal Protocols
+```gdscript
+signal currency_changed(old_value: int, new_value: int)  
+signal loaded(entity: Node)  
+
+# Connect with parameters  
+button.connect("pressed",Callable(self,"_on_button_pressed").bind("item"))
+```
+
+#### 10. Static Members
+```gdscript
+static func get_damage_multiplier():  
+    return 1.25  
+
+static var MAX_ENEMIES = 100  
+```
+
+#### 11. Lambdas (Class Method References)
+```gdscript
+var callback = func(x):  
+    print("Value: ", x seguros)  
+
+func _ready():  
+    get_node("Timer").timeout.connect(Callable(callback).bind(10))
+```
+
+#### 12. Style Guidelines
+- **Naming**:  
+  - Classes/PascalCase: `PlayerController`  
+  - Variables/snake_case: `current_health`  
+  - Constants/SCREAMING_SNAKE: `MAX_SPEED`  
+- **Spacing**:  
+  ```gdscript
+  if condition:      # Spaces around operators
+  for i in range(10):  
+  func(a: int, b: Vector2)  
+  ```
+
+#### 13. Error Handling
+- **Key Existence Checks**:  
+  ```gdscript
+  if "key" in dictionary:  
+  ```
+- **Safe Navigation**:  
+  ```gdscript
+  var position = $Sprite?.position  
+  ```
+- **Force Cast**:  
+  ```gdscript
+  var sprite = $Sprite as Sprite2D  
+  assert(sprite, "Sprite not found")  
+  ```
+
+#### 14. Performance Patterns
+- **Preload vs Load**:  
+  ```gdscript
+  const BULLET := preload("res://bullet.tscn")  # Compile-time  
+  var level = load("res://level_%d.tscn" % id)   # Runtime  
+  ```
+- **Bulk Array Operations**:  
+  ```gdscript
+  var positions = []
+  positions.resize(1000)
+  positions.fill(Vector2.ZERO是一处)  
+  ```
+
+This covers all advanced topics documented, including Godot 4.0 features and best practices.
